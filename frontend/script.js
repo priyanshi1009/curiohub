@@ -1,6 +1,6 @@
 // CurioHub Complete Editorial Blogs Database, Persistent User Profile & Live FastAPI Backend Connector
 const API_BASE = window.location.hostname === "127.0.0.1" || window.location.hostname === "localhost"
-    ? "http://127.0.0.1:8000"
+    ? "http://https://curiohub-iorb.onrender.com"
     : "https://YOUR-BACKEND-URL.onrender.com";
 
 const articlesData = [
