@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CurioHub — Daily Editorial Briefings</title>
+    <link rel="stylesheet" href="style.css">
+    <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,600;0,6..72,700;1,6..72,600&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <!-- Top Editorial Navigation Bar -->
+    <header class="navbar">
+        <div class="nav-brand" onclick="filterNews('All', document.querySelector('.side-btn'))">
+            <span class="brand-name">Curio<span class="brand-accent">Hub</span></span>
+        </div>
+
+        <div class="nav-search">
+            <input type="text" id="search-input" placeholder="Search headlines, topics, or keywords..." oninput="searchNews()">
+        </div>
+
+        <div class="nav-actions">
+            <div id="nav-auth-area" style="display:flex; align-items:center; gap:10px;">
+                <button type="button" class="btn-auth" onclick="openAuthModal('login')">Sign In / Register</button>
+                <button type="button" class="profile-icon-box" onclick="handleProfileIconClick()" title="Sign in to access your profile">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+                        <circle cx="12" cy="8" r="4"></circle>
+                        <path d="M5 20c0-3.87 3.13-7 7-7s7 3.13 7 7"></path>
+                    </svg>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Two-Column Newsroom Layout -->
+    <div class="main-layout">
+        <!-- Sticky Left Index Sidebar -->
+        <aside class="sidebar">
+            <div class="sidebar-label">Sections</div>
+            <nav class="sidebar-nav">
+                <button type="button" class="side-btn active" onclick="filterNews('All', this)">All Briefings</button>
+                <button type="button" class="side-btn" onclick="filterNews('AI & Tech', this)">AI &amp; Tech</button>
+                <button type="button" class="side-btn" onclick="filterNews('Sports', this)">Sports</button>
+                <button type="button" class="side-btn" onclick="filterNews('Medical', this)">Medical</button>
+                <button type="button" class="side-btn" onclick="filterNews('Bollywood', this)">Bollywood</button>
+                <button type="button" class="side-btn" onclick="filterNews('Finance', this)">Finance</button>
+                <button type="button" class="side-btn" onclick="filterNews('Business', this)">Business</button>
+            </nav>
+
+            <div class="sidebar-card">
+                <h4>PDF Newsletters</h4>
+                <p>Save stories to your list or export a clean PDF copy to read offline.</p>
+                <button type="button" id="sidebar-account-link" class="sidebar-link-btn" onclick="handleAccountLinkClick('register')">
+                    Create reader account &rarr;
+                </button>
+            </div>
+        </aside>
+
+        <!-- Center Editorial Feed -->
+        <main class="feed-area">
+            <section class="editorial-hero">
+                <div class="hero-top-row">
+                    <span class="hero-badge">CurioHub Notes</span>
+                    <span class="hero-sub">Tech, Sports, Health, Cinema, Finance &amp; Business</span>
+                </div>
+                <h2 class="hero-headline">A calmer place to catch up on the day&rsquo;s stories.</h2>
+                <p class="hero-desc">
+                    I built CurioHub as a cleaner alternative to noisy news feeds—short, readable dispatches without pop-ups, plus one-click PDF downloads when you want to keep a story or share it offline.
+                </p>
+                <div class="hero-pillars">
+                    <div class="pillar-item">
+                        <strong>Readable Briefings</strong>
+                        <span>Straightforward summaries you can finish in a few minutes.</span>
+                    </div>
+                    <div class="pillar-item">
+                        <strong>Offline PDF Copies</strong>
+                        <span>Download any story as a neat PDF newsletter anytime.</span>
+                    </div>
+                    <div class="pillar-item">
+                        <strong>Your Reading Desk</strong>
+                        <span>Keep bookmarks, check recent reads, and manage alerts.</span>
+                    </div>
+                </div>
+            </section>
+
+            <div class="feed-header">
+                <h1 id="feed-heading">Latest Briefings</h1>
+                <span id="post-counter" class="post-counter">25 ARTICLES</span>
+            </div>
+
+            <!-- Lead Featured Dispatch -->
+            <div id="featured-story-container"></div>
+
+            <!-- 2-Column Article Grid -->
+            <div id="news-feed-container" class="news-grid"></div>
+        </main>
+    </div>
+
+    <!-- Full Story & PDF Newsletter Reader Modal -->
+    <div id="reader-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'reader-modal')">
+        <div class="modal-card reader-card" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close" onclick="closeModal('reader-modal')">&times;</button>
+            <span id="r-category" class="card-tag">CATEGORY</span>
+            <h2 id="r-title" class="reader-title">Story Headline</h2>
+            <div id="r-meta" class="reader-meta">5 min read</div>
+
+            <div class="reader-actions-bar" style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:18px;">
+                <button type="button" id="btn-download-pdf" class="btn-accent" onclick="downloadCurrentPdf()">
+                    Download PDF Newsletter
+                </button>
+                <button type="button" id="btn-bookmark-story" class="btn-auth" onclick="toggleBookmarkCurrent()">
+                    Save Story
+                </button>
+                <button type="button" class="btn-auth" onclick="copyStoryLink()">
+                    Copy Link
+                </button>
+            </div>
+
+            <img id="r-image" src="" alt="Story cover" class="reader-hero-img">
+            <div id="r-content" class="reader-body"></div>
+        </div>
+    </div>
+
+    <!-- Sign In / Create Account Modal -->
+    <div id="auth-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'auth-modal')">
+        <div class="modal-card auth-card" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close" onclick="closeModal('auth-modal')">&times;</button>
+
+            <div class="auth-tabs" style="display:flex; gap:8px; margin-bottom:16px;">
+                <button type="button" id="tab-login" class="profile-tab-btn active" onclick="switchAuthMode('login')">Sign In</button>
+                <button type="button" id="tab-register" class="profile-tab-btn" onclick="switchAuthMode('register')">Create Account</button>
+            </div>
+
+            <h3 id="auth-modal-title" class="modal-heading">Welcome Back</h3>
+            <p id="auth-modal-subtitle" style="font-size:0.86rem; color:#4C4743; margin-bottom:16px;">
+                Sign in with your email and password to access your profile and personal details.
+            </p>
+
+            <form onsubmit="handleAuthSubmit(event)" style="display:flex; flex-direction:column; gap:12px;">
+                <input type="text" id="auth-name-input" class="hidden" placeholder="Full Name">
+                <input type="email" id="auth-email-input" placeholder="Email Address" required>
+                <input type="password" id="auth-pass-input" placeholder="Password" required>
+                <button type="submit" id="auth-submit-btn" class="btn-accent-full">Sign In</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reader Personal Profile Modal -->
+    <div id="user-profile-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'user-profile-modal')">
+        <div id="user-profile-content" class="modal-card profile-card" onclick="event.stopPropagation()"></div>
+    </div>
+
+    <!-- First-Visit Welcome Alert Modal -->
+    <div id="welcome-alert-modal" class="modal-backdrop" onclick="closeModalOnBg(event, 'welcome-alert-modal')">
+        <div class="modal-card auth-card" onclick="event.stopPropagation()">
+            <button type="button" class="modal-close" onclick="closeModal('welcome-alert-modal')">&times;</button>
+            <span class="card-tag">CurioHub</span>
+            <h3 class="modal-heading" style="margin-top:8px;">Briefings &amp; PDF Newsletters</h3>
+            <p style="font-size:0.9rem; color:#4C4743; line-height:1.6; margin-bottom:18px;">
+                Create a free reader account to bookmark stories, check your reading history, and get briefing updates.
+            </p>
+            <div style="display:flex; flex-direction:column; gap:10px;">
+                <button type="button" class="btn-accent-full" onclick="switchToAuthFromWelcome()">Create Reader Account</button>
+                <button type="button" class="btn-auth" onclick="closeModal('welcome-alert-modal')">Continue as Guest</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
